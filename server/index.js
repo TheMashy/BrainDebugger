@@ -10,7 +10,7 @@ import { routes, streamMessage, retisser, ambiance, recalerSurBornes,
          reprendreLesNuits, reparerLesNotesDites, jourVecu, noterJournee,
          prechaufferMemoires } from './api.js';
 import { attente, cleDeLaRequete, proprietaireDeLaCle, proprietaireDeLaCleBulle,
-         synchroHonoree } from './passerelle.js';
+         synchroHonoree, aNoterPour } from './passerelle.js';
 import * as BULLE from './bulle-claude.js';
 import * as connecteur from './connecteur.js';
 import { analyser, apercuDe } from './mesures.js';
@@ -738,6 +738,37 @@ async function traiter(req, res) {
                                      userId, () => jourVecu(userId));
       if (r.erreur) return json(res, 400, { error: r.erreur });
       return json(res, 200, { ok: true, jour: r.note?.jour ?? null });
+    } catch (err) {
+      return json(res, err.statut ?? 400, { error: String(err.message ?? err).slice(0, 200) });
+    }
+  }
+
+  /* ---------- NOTER UNE JOURNÉE DEPUIS MACHI TOOL ----------
+   *
+   * « Rajoute une interface de note sur Machi Tool directement, à partir de la
+   * soirée (23 h) [...] une petite fenêtre avec un slider de note d'aujourd'hui
+   * [...] si des journées manquent, il les propose dans la foulée de jour en
+   * jour en remontant dans le temps. » La même écriture que l'échelle de
+   * l'écran et que Jarvis (`noterJournee`) : de 0 à 10, un demi-point au plus
+   * fin, jamais une journée à venir. Rien ne part au modèle. La réponse rend la
+   * liste à jour (`a_noter`, celle du relevé) : la fenêtre enchaîne sur la
+   * journée suivante sans attendre trois minutes. Un BrainDebugger d'avant
+   * répond 404 : Machi Tool passe alors par Jarvis.
+   */
+  if (req.method === 'POST'
+      && (url.pathname === '/api/machitool/noter' || url.pathname === '/api/passerelle/noter')) {
+    const userId = proprietaireDeLaCle(cleDeLaRequete(req, url));
+    if (!userId) return json(res, 401, {
+      error: 'clé absente ou inconnue',
+      indice: 'Crée-la dans Réglages › La passerelle, puis colle-la dans l’application.'
+    });
+    try {
+      const corps = await readBody(req);
+      // un nombre, et rien d'autre : `Number(null)` vaut 0, et un corps abîmé
+      // poserait un zéro que personne n'a donné
+      if (typeof corps?.note !== 'number') return json(res, 400, { error: 'Il faut une note de 0 à 10.' });
+      const texte = noterJournee({ note: corps.note, jour: corps.jour }, userId);
+      return json(res, 200, { ok: true, texte, a_noter: aNoterPour(userId, jourVecu(userId)) });
     } catch (err) {
       return json(res, err.statut ?? 400, { error: String(err.message ?? err).slice(0, 200) });
     }
