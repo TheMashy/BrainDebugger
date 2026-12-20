@@ -600,7 +600,7 @@ export const countUsers = () => db.prepare('SELECT COUNT(*) c FROM users').get()
 
 export const DEFAULT_SETTINGS = {
   petName: 'Chaton',
-  petSprite: 'chaton',        // id integre, ou 'custom'
+  petSprite: 'astronaute',    // id integre, ou 'custom'
   petImage: null,             // data URL si petSprite === 'custom'
   blipEnabled: true,          // la voix du compagnon : un blip par syllabe
   fondAnime: true,            // le décor WebGL — éteignable quand la machine ne suit pas
@@ -818,6 +818,9 @@ export function getSettings(userId = OWNER) {
   for (const k of ['anthropicModel', 'anthropicModelChat']) {
     if (MODELES_REMPLACES[out[k]]) out[k] = MODELES_REMPLACES[out[k]];
   }
+  // Même règle pour le compagnon : les chats (le chaton au trait et la
+  // figurine) ont laissé leur place à l'astronaute.
+  if (out.petSprite === 'chaton' || out.petSprite === 'cat') out.petSprite = 'astronaute';
   return out;
 }
 

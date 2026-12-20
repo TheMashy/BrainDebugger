@@ -384,14 +384,32 @@ label.field > span { display: block; font-size: 12px; color: var(--ink-dim); mar
    conversation. Tout ce qui l'entourait volait la place du texte, qui est la
    seule chose qui compte sur cette page. */
 .petcard { text-align: center; }
-/* `color` et pas `fill` : le chaton est dessine au trait en currentColor, comme
-   les icones de repere. Les cinq figurines portent leurs propres couleurs et
-   ignorent celle-ci. */
+/* Les figurines et l'astronaute portent leurs propres couleurs ; `color` ne sert
+   plus qu'aux icônes posées à côté. */
 .petcard .art { width: 82px; height: 82px; margin: 0 auto; color: var(--ink); }
 .petcard .art svg, .petcard .art img {
   width: 100%; height: 100%; object-fit: contain;
   animation: breathe 4.6s ease-in-out infinite;
 }
+
+/*
+ * L'ASTRONAUTE : une planche de douze images, défilée par le CSS.
+ *
+ * `steps(12, jump-none)` pose exactement les douze positions, de 0 % à 100 %.
+ * `pixelated` est tout le style : l'image fait 56 pixels, on l'agrandit sans
+ * lisser — ce sont les pixels de la console qu'on veut voir. Lent (1,9 s) :
+ * c'est un balancement, pas une danse.
+ */
+.astro {
+  display: block; width: 100%; height: 100%;
+  background-repeat: no-repeat; background-size: 1200% 100%; background-position: 0 0;
+  image-rendering: crisp-edges; image-rendering: pixelated;
+  animation: astro-balance 1.9s steps(12, jump-none) infinite;
+}
+@keyframes astro-balance { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+/* Il parle : il se balance plus vite, comme un personnage de jeu qui a une réplique. */
+.petcard .art.talking .astro { animation-duration: 0.95s; }
+@media (prefers-reduced-motion: reduce) { .astro { animation: none; } }
 @keyframes breathe { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.015); } }
 @media (prefers-reduced-motion: reduce) { .petcard .art svg, .petcard .art img { animation: none; } }
 
@@ -739,7 +757,7 @@ table.grid td.avg { padding-left: 9px; color: var(--ink-dim); font-size: 11px; t
 }
 .spritepick button[aria-pressed="true"] { color: var(--ink); }
 .spritepick button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
-.spritepick svg, .spritepick img { width: 100%; height: 100%; object-fit: contain; }
+.spritepick svg, .spritepick img, .spritepick .astro { width: 100%; height: 100%; object-fit: contain; }
 
 /* controles natifs : le bleu par defaut du navigateur casse le theme */
 input[type=range], input[type=checkbox] { accent-color: var(--accent); }

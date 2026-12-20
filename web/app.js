@@ -10823,7 +10823,7 @@ function syncAmbiance() {
   const a = S.ambiance;
   if (a) Ambiance.set(a.scene, a.energie);
   syncAmbianceRail();
-  // Le chaton suit le decor, pas la note. Il vit dans le rail et n'est pas
+  // L'astronaute suit le decor, pas la note. Il vit dans le rail et n'est pas
   // redessine par les vues : c'est ici, et nulle part ailleurs, qu'il change
   // de visage.
   const art = $('#art');
