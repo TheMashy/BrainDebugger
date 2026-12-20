@@ -1,7 +1,7 @@
 /* Les compagnons.
  *
  * Direction : pate a modeler. Chaque bestiole est une petite figurine posee sous
- * une lampe haute et legerement a gauche. Trois regles tenues sur les cinq :
+ * une lampe haute et legerement a gauche. Trois regles tenues sur les quatre :
  *
  *   1. chaque masse a son degrade radial (clair en haut-gauche, sombre en bas),
  *      son ombre interne au pied et un rebond de lumiere sur le contour haut —
@@ -9,7 +9,7 @@
  *   2. deux masses voisines ne se touchent jamais sans un ecart de valeur net
  *      (tete claire sur poitrail sombre, museau creme sur fourrure). A 76px,
  *      sans cet ecart, tout fusionne en bouillie ;
- *   3. le regard est une bille, et c'est la meme bille pour les cinq :
+ *   3. le regard est une bille, et c'est la meme bille pour les quatre :
  *      degrade radial chaud par en dessous, ombre de paupiere gravee dans le
  *      haut de la bille, rebond lumineux en bas, eclat franc en haut a gauche,
  *      paupiere sculptee posee sur le bord superieur. Voir gaze().
@@ -20,7 +20,7 @@
  * suppose la racine immobile : le <svg> porte la respiration en CSS.
  */
 
-import { chaton, humeurDe } from './chaton.js';
+import { astronauteMarkup, humeurDe } from './astronaute.js';
 
 const f = n => Math.round(n * 100) / 100;
 
@@ -48,7 +48,7 @@ function eyeDefs(p, { lift, iris, deep, socket, lidTop, lidBot }) {
    empeche l'effet clipart.
 
    L'ordre est tout. La paupiere est de la couleur de la fourrure, et si on la
-   pose simplement sur le museau son contour se lit comme un SOURCIL : les cinq
+   pose simplement sur le museau son contour se lit comme un SOURCIL : les quatre
    prennent aussitot un air inquiet. D'ou la deuxieme passe d'orbite (voile
    sombre et flou) repassee PAR DESSUS la paupiere : elle noie le bord de la
    paupiere dans l'ombre de l'arcade, les deux masses redeviennent une seule
@@ -76,8 +76,6 @@ function gaze(p, x, y, r, glow, drop) {
 const DEER_H = 'M50.4 23.4C65.2 23.4 76.2 33.6 76.2 46.8 76.2 57.4 69.6 65 58.8 68.8 55.6 72 44.8 72 41.6 68.8 30.8 65 24.4 57.4 24.4 46.4 24.4 33.4 35.4 23.4 50.4 23.4Z';
 const DEER_B = 'M50 59.6C63.2 59.6 71.4 66.8 71.4 76.6 71.4 85.8 62.4 91.6 50 91.6 37.6 91.6 28.6 85.8 28.6 76.6 28.6 66.8 36.8 59.6 50 59.6Z';
 
-const CAT_H = 'M50.3 24.6C65 24.6 76.4 34.2 76.4 46.6 76.4 56 71.6 62.6 63.6 66.4 59 68.6 41 68.6 36.4 66.4 28.4 62.6 23.6 56 23.6 46.6 23.6 34.2 35 24.6 50.3 24.6Z';
-const CAT_B = 'M50 59.8C62.8 59.8 71 67 71 76.6 71 85.8 62.2 91.4 50 91.4 37.8 91.4 29 85.8 29 76.6 29 67 37.2 59.8 50 59.8Z';
 
 const FOX_H = 'M50.4 24.8C64.6 24.8 76.6 33.4 77.4 45.2 78.1 55.4 71.6 61.4 63.4 65.2 57.6 67.9 55 71.8 50 71.8 45 71.8 42.4 67.9 36.6 65.2 28.4 61.4 21.9 55.4 22.6 45.2 23.4 33.4 35.4 24.8 50.4 24.8Z';
 const FOX_B = 'M50 60.4C62.6 60.4 70.6 67.4 70.6 76.8 70.6 86 61.8 91.5 50 91.5 38.2 91.5 29.4 86 29.4 76.8 29.4 67.4 37.4 60.4 50 60.4Z';
@@ -89,15 +87,15 @@ const BLOB_M = 'M50.4 21.8C67.4 21.8 80.2 37 80.2 56.2 80.2 75.4 66.2 88.6 50 88
 
 export const PETS = {
   /*
-   * Le chaton n'est pas une figurine comme les cinq autres : il est dessine au
-   * trait et son visage CHANGE. Son `svg` est donc une fonction de l'humeur,
-   * pas une chaine -- petMarkup s'en occupe. Ici on garde la vignette neutre,
-   * qui est ce que montre le selecteur des Reglages.
+   * L'astronaute n'est pas une figurine comme les autres : il est rendu en
+   * petite 3D façon PS2 (astronaute.js) et son humeur suit le décor — petMarkup
+   * s'en occupe. Ici, la vignette neutre que montre le sélecteur des Réglages.
+   * Un getter : la planche n'est fabriquée que dans le navigateur, au premier
+   * affichage, et jamais au chargement du module.
    */
-  chaton: {
-    name: 'Chaton',
-    trait: true,
-    svg: chaton('neutre')
+  astronaute: {
+    name: 'Astronaute',
+    get svg() { return astronauteMarkup('neutre'); }
   },
   deer: {
     name: 'Cerf',
@@ -172,78 +170,6 @@ export const PETS = {
   ${gaze('bd-deer', 38.4, 49.8, 6, '#ffd9a8', 1.5)}
   ${gaze('bd-deer', 61.6, 50.4, 5.8, '#ffd9a8', 1.85)}
   <path d="${DEER_H}" fill="none" stroke="url(#bd-deer-rim)" stroke-width="1.6" stroke-linejoin="round"/>
-</svg>`
-  },
-
-  cat: {
-    name: 'Chat',
-    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
-    <radialGradient id="bd-cat-head" cx="35%" cy="22%" r="87%">
-      <stop offset="0" stop-color="#cbc4bd"/><stop offset=".5" stop-color="#948d89"/><stop offset="1" stop-color="#4c4642"/>
-    </radialGradient>
-    <radialGradient id="bd-cat-chest" cx="40%" cy="14%" r="92%">
-      <stop offset="0" stop-color="#8e8782"/><stop offset=".55" stop-color="#6f6864"/><stop offset="1" stop-color="#3c3733"/>
-    </radialGradient>
-    <linearGradient id="bd-cat-floor" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="69">
-      <stop offset="0" stop-color="#2f2a27" stop-opacity="0"/><stop offset="1" stop-color="#2f2a27" stop-opacity=".5"/>
-    </linearGradient>
-    <linearGradient id="bd-cat-bfloor" gradientUnits="userSpaceOnUse" x1="0" y1="72" x2="0" y2="92">
-      <stop offset="0" stop-color="#241f1c" stop-opacity="0"/><stop offset="1" stop-color="#241f1c" stop-opacity=".55"/>
-    </linearGradient>
-    <radialGradient id="bd-cat-spec" gradientUnits="userSpaceOnUse" cx="38" cy="33" r="24">
-      <stop offset="0" stop-color="#fbf6ee" stop-opacity=".28"/><stop offset="1" stop-color="#fbf6ee" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="bd-cat-neck" gradientUnits="userSpaceOnUse" cx="50" cy="62" r="22">
-      <stop offset="0" stop-color="#221d1a" stop-opacity=".66"/><stop offset="1" stop-color="#221d1a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="bd-cat-muz" cx="40%" cy="22%" r="92%">
-      <stop offset="0" stop-color="#efe9df"/><stop offset=".6" stop-color="#d5cec4"/><stop offset="1" stop-color="#9c948c"/>
-    </radialGradient>
-    <radialGradient id="bd-cat-nose" gradientUnits="userSpaceOnUse" cx="47.6" cy="57.8" r="10">
-      <stop offset="0" stop-color="#d29a95"/><stop offset="1" stop-color="#96635f"/>
-    </radialGradient>
-    <radialGradient id="bd-cat-ear" cx="36%" cy="86%" r="96%">
-      <stop offset="0" stop-color="#a29b96"/><stop offset="1" stop-color="#565049"/>
-    </radialGradient>
-    <radialGradient id="bd-cat-earin" cx="46%" cy="82%" r="90%">
-      <stop offset="0" stop-color="#b8837f"/><stop offset="1" stop-color="#6d4744"/>
-    </radialGradient>
-    <linearGradient id="bd-cat-tail" gradientUnits="userSpaceOnUse" x1="66" y1="87" x2="84" y2="68">
-      <stop offset="0" stop-color="#5d5753"/><stop offset="1" stop-color="#8f8883"/>
-    </linearGradient>
-    <linearGradient id="bd-cat-rim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e6e9e2" stop-opacity=".78"/><stop offset=".33" stop-color="#e6e9e2" stop-opacity="0"/>
-      <stop offset=".78" stop-color="#e6e9e2" stop-opacity="0"/><stop offset="1" stop-color="#e6e9e2" stop-opacity=".2"/>
-    </linearGradient>
-    ${eyeDefs('bd-cat', { lift: '#6d6a3f', iris: '#242120', deep: '#0b0a09', socket: '#2b2725', lidTop: '#a49d97', lidBot: '#786f6b' })}
-  </defs>
-  <path d="M28.6 41L30.6 14.8 47.6 29.6Z" fill="url(#bd-cat-ear)" stroke="url(#bd-cat-ear)" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M31.4 37.6L32.8 20.4 43.8 30.6Z" fill="url(#bd-cat-earin)" stroke="url(#bd-cat-earin)" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M71.4 40.8L70.2 14 52.6 29.2Z" fill="url(#bd-cat-ear)" stroke="url(#bd-cat-ear)" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M68.7 37.4L67.8 19.8 56.4 30.2Z" fill="url(#bd-cat-earin)" stroke="url(#bd-cat-earin)" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M67 84.2C78 84.6 83.6 78 81.6 70.4" fill="none" stroke="url(#bd-cat-tail)" stroke-width="8" stroke-linecap="round"/>
-  <path d="${CAT_B}" fill="url(#bd-cat-chest)"/>
-  <path d="${CAT_B}" fill="url(#bd-cat-bfloor)"/>
-  <ellipse cx="50" cy="80.6" rx="10.6" ry="8" fill="#ddd6cc" opacity=".2"/>
-  <path d="${CAT_B}" fill="none" stroke="url(#bd-cat-rim)" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="${CAT_B}" fill="url(#bd-cat-neck)"/>
-  <path d="${CAT_H}" fill="url(#bd-cat-head)"/>
-  <path d="${CAT_H}" fill="url(#bd-cat-floor)"/>
-  <path d="${CAT_H}" fill="url(#bd-cat-spec)"/>
-  <ellipse cx="44.4" cy="62.2" rx="7.8" ry="5.4" fill="url(#bd-cat-muz)"/>
-  <ellipse cx="55.6" cy="62.2" rx="7.8" ry="5.4" fill="url(#bd-cat-muz)"/>
-  <path d="M50 57C52.9 57 54.6 58.2 54.6 59.8 54.6 61.8 52.3 63.6 50 63.6 47.7 63.6 45.4 61.8 45.4 59.8 45.4 58.2 47.1 57 50 57Z" fill="url(#bd-cat-nose)"/>
-  <ellipse cx="48" cy="58.4" rx="1.7" ry="1.1" fill="#ffffff" opacity=".3"/>
-  <path d="M50 63.8V65.2M50 65.2Q46.8 67.9 44 65.4M50 65.2Q53.2 67.9 56 65.4" fill="none" stroke="#4f4844" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
-  <g fill="none" stroke="#dfe2da" stroke-width="1.5" stroke-linecap="round" opacity=".42">
-    <path d="M31 60.4C24 58.8 17 58 10.6 58.8"/>
-    <path d="M31.6 64.6C24.6 65 17.6 66.6 11.8 69"/>
-    <path d="M69 60C76 58.4 83 57.8 89.4 58.6"/>
-    <path d="M68.6 64.4C75.4 65 82.4 66.6 88.2 69.2"/>
-  </g>
-  ${gaze('bd-cat', 38.6, 50.2, 6, '#ffe0c0', 1.55)}
-  ${gaze('bd-cat', 61.4, 50.8, 5.8, '#ffe0c0', 1.85)}
-  <path d="${CAT_H}" fill="none" stroke="url(#bd-cat-rim)" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>`
   },
 
@@ -442,8 +368,11 @@ export function petMarkup(settings, ambiance = null) {
   if (settings.petSprite === 'custom' && settings.petImage) {
     return `<img src="${settings.petImage}" alt="">`;
   }
-  if (settings.petSprite === 'chaton') {
-    return chaton(ambiance ? humeurDe(ambiance.scene, ambiance.energie) : 'neutre');
+  /* Le chaton est parti : qui l'avait choisi retrouve l'astronaute, comme tout
+     réglage qui ne nomme plus aucun compagnon connu. */
+  const id = PETS[settings.petSprite] ? settings.petSprite : 'astronaute';
+  if (id === 'astronaute') {
+    return astronauteMarkup(ambiance ? humeurDe(ambiance.scene, ambiance.energie) : 'neutre');
   }
-  return (PETS[settings.petSprite] ?? PETS.chaton).svg;
+  return PETS[id].svg;
 }
