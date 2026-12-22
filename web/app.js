@@ -2526,12 +2526,24 @@ function fenetreCumul() {
 async function renderYear(year) {
   if (!S.stats.days) return renderNoData('Les courbes ont besoin de journées notées.');
   year = year ?? Number(S.stats.lastDate.slice(0, 4));
-  SERIES ??= await api('/api/series');
-  CARNET = await api('/api/carnet');
-  FRISE = await api('/api/frise');
-  const grid = await api(`/api/year?year=${year}`);
-  FONCT_AN ??= await api('/api/fonctionnements?jours=400').catch(() => null);
-  NUITS ??= await api('/api/nuits?jours=730').catch(() => null);
+  /*
+   * LES SIX DEMANDES PARTENT ENSEMBLE.
+   *
+   * Elles partaient l'une après l'autre : chacune attendait la réponse de la
+   * précédente sans en avoir besoin. Le serveur répond en quelques
+   * millisecondes, mais chaque attente coûte un aller-retour réseau — six en
+   * file, plus d'une seconde depuis la France vers l'hébergeur, à chaque
+   * ouverture de l'onglet. Ensemble, elles en coûtent un.
+   */
+  const [ser, carnet, frise, grid, fonct, nuits] = await Promise.all([
+    SERIES ?? api('/api/series'),
+    api('/api/carnet'),
+    api('/api/frise'),
+    api(`/api/year?year=${year}`),
+    FONCT_AN ?? api('/api/fonctionnements?jours=400').catch(() => null),
+    NUITS ?? api('/api/nuits?jours=730').catch(() => null)
+  ]);
+  SERIES = ser; CARNET = carnet; FRISE = frise; FONCT_AN = fonct; NUITS = nuits;
   /* Les bascules de « comment ça marche chez toi », posées sur leurs jours : une
      date où le sommeil ou la note a changé de niveau se voit sur la grille. Pas
      les autres fonctionnements — un rythme ou un lien n'ont pas de jour. */
@@ -3823,10 +3835,9 @@ const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin',
 
 async function renderMoi(date, { garderCal = false, rafraichir = false } = {}) {
   JOUR_DANS = 'moi';
-  if (!MOI || rafraichir) {
-    try { MOI = await api('/api/moi'); }
-    catch { MOI = null; }
-  }
+  /* Chargé EN FOND : rien dans la vue ne le lit, et l'attendre retardait le
+     jour d'un aller-retour réseau à chaque ouverture de l'onglet. */
+  if (!MOI || rafraichir) api('/api/moi').then(m => { MOI = m; }, () => { MOI = null; });
   const vue = renderMirror(date ?? MIRROR_DATE ?? S.today, { garderCal });
   /*
    * LA SYNCHRONISATION CONTINUE EN FOND, SANS PANNEAU.
@@ -10831,7 +10842,13 @@ function syncAmbiance() {
 }
 
 async function boot() {
-  S = await api('/api/state');
+  /* L'état est demandé par index.html dès que le HTML arrive, pendant que les
+     modules se chargent (voir le script là-bas) : on reprend cette demande
+     plutôt que d'en refaire une, une fois tout le JavaScript arrivé. Si elle a
+     échoué, ou si la page n'en a pas lancé, on redemande normalement. */
+  const deja = window.__ETAT;
+  window.__ETAT = null;
+  S = (deja && await deja.catch(() => null)) || await api('/api/state');
   suivreSession();
   // Une fois, ici, et plus jamais : voir `suivreLesReplis`.
   suivreLesReplis();

@@ -142,3 +142,16 @@ test('le préchauffage des journaux tourne sans bloquer, et rend la main', async
   const n = await api.prechaufferMemoires();
   assert.ok(n >= 1, 'le journal du propriétaire est préchauffé');
 });
+
+test('les onglets ne font plus attendre leurs demandes l’une derrière l’autre', async () => {
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  const annee = app.slice(app.indexOf('async function renderYear('), app.indexOf('async function renderYear(') + 2000);
+  assert.match(annee, /await Promise\.all\(\[/, '« Année » : ses demandes partent ensemble');
+  assert.doesNotMatch(annee, /= await api\('\/api\/(series|carnet|frise)/, 'plus de file d’attente réseau');
+  const moi = app.slice(app.indexOf('async function renderMoi('), app.indexOf('async function renderMoi(') + 600);
+  assert.doesNotMatch(moi, /await api\('\/api\/moi'\)/, '« Moi » n’attend pas une réponse qu’il ne lit pas');
+  assert.match(html, /window\.__ETAT = [\s\S]{0,300}fetch\('\/api\/state'/, 'l’état part avec le HTML');
+  assert.match(app, /const deja = window\.__ETAT;/, 'et boot() le reprend');
+});
