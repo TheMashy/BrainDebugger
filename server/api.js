@@ -137,7 +137,7 @@ export async function prechaufferMemoires({ jours = 7, max = 20 } = {}) {
   let n = 0;
   for (const u of ids) {
     if (!db.prepare('SELECT 1 FROM entries WHERE user_id = ? LIMIT 1').get(u)) continue;
-    for (const etape of [series, ecartsDe, prisesDe, x => fonctionnementsDe(x, 180)]) { await souffler(); etape(u); }
+    for (const etape of [series, ecartsDe, prisesDe, x => fonctionnementsDe(x, 180), x => fonctionnementsDe(x, 400)]) { await souffler(); etape(u); }
     n++;
   }
   return n;

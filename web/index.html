@@ -96,6 +96,19 @@
 <div class="gaugepanel" id="gaugePanel" role="dialog" aria-label="Jetons restants" hidden></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
+<script>
+  /* L'ÉTAT PART AVEC LE HTML. Il n'était demandé qu'une fois les vingt modules
+     chargés : un aller-retour de plus, en série, avant le premier affichage.
+     Mêmes en-têtes qu'`api()` (le fuseau), et une réponse qui n'est pas un
+     état valide est ignorée : `boot()` redemande alors normalement. */
+  window.__ETAT = (() => {
+    try {
+      const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return fetch('/api/state', { headers: z ? { 'X-Fuseau': z } : {} })
+        .then(r => r.ok ? r.json() : null).then(j => j && !j.error && j.settings ? j : null).catch(() => null);
+    } catch { return null; }
+  })();
+</script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
